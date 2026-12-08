@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Κατανομή Σκοπιάς</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--line:#2a3850;--text:#eef3fb;--muted:#aab7ca;--accent:#70a5ff;--bad:#ff8c8c;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}
+h1{font-size:1.55rem;margin:0 0 6px}p{color:var(--muted);line-height:1.45;margin:6px 0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}.row>*{min-width:0}
+.level{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#101a2a}
+.level-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.level-title{font-weight:650}.hint{font-size:.82rem;color:var(--muted)}
+input,textarea,select{width:100%;border:1px solid #3a4b67;border-radius:10px;background:#0c1524;color:var(--text);padding:12px;font:inherit}
+textarea{min-height:60px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 14px;font:600 .95rem system-ui;cursor:pointer}
+.primary{background:var(--accent);color:#071326;width:100%;padding:14px;margin-top:12px}
+.secondary{background:#263751;color:var(--text)}.remove{background:#3a2630;color:#ffc1c1;padding:8px 10px}
+button:focus,input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:2px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}.settings label,.wlabel{font-size:.88rem;color:var(--muted)}
+.settings input,.settings select{margin-top:6px}
+.wbox{display:flex;align-items:center;gap:8px;margin-top:8px}.wbox input{width:90px;padding:8px}
+#error{color:var(--bad);font-weight:600;white-space:pre-wrap}
+#info{font-size:.85rem;color:var(--muted);margin-top:10px}
+#warn{color:var(--warn);font-weight:600;white-space:pre-wrap;margin-top:8px}
+#results{display:none}.result{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.result:last-child{border:0}.duration{font-variant-numeric:tabular-nums;font-weight:700}
+.total{display:flex;justify-content:space-between;font-weight:700;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.slot{display:grid;grid-template-columns:118px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.slot:last-child{border:0}.slot .time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}.slot .len{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.tag{font-size:.78rem;color:var(--muted);margin-left:6px}
+@media(max-width:520px){.settings{grid-template-columns:1fr}.row{align-items:stretch}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Κατανομή Σκοπιάς</h1>
+  <p>Μοίρασε τη σκοπιά με βάση την αρχαιότητα. Βάλε τις ομάδες από τον παλαιότερο προς τον νεότερο. Όσοι είναι στην ίδια ομάδα έχουν ακριβώς τον ίδιο χρόνο. Οι χρόνοι βγαίνουν πάντα σε πολλαπλάσια των 5 λεπτών, χωρίς λεπτά :05 και :55 (π.χ. 1ω 20λ ή 1ω 45λ, όχι 1ω 26λ).</p>
+
+  <section class="panel">
+    <div class="settings">
+      <label>Έναρξη ωραρίου
+        <input id="startTime" type="time" value="14:00">
+      </label>
+      <label>Λήξη ωραρίου
+        <input id="endTime" type="time" value="22:00">
+      </label>
+      <label>Μέγιστος χρόνος ανά άτομο (ώρες)
+        <input id="maxHours" type="number" min="0.1" max="24" step="0.1" value="3">
+      </label>
+      <label>Ελάχιστος χρόνος ανά άτομο (λεπτά)
+        <input id="minMinutes" type="number" min="5" max="600" step="5" value="30">
+      </label>
+      <label>Μέγιστο συνεχόμενο κομμάτι (λεπτά)
+        <input id="maxPiece" type="number" min="30" max="180" step="5" value="80">
+      </label>
+    </div>
+    <div id="info"></div>
+    <div class="settings" style="grid-template-columns:1fr;margin-top:12px">
+      <label>Βαρύτητα αρχαιότητας
+        <select id="preset">
+          <option value="linear">Γραμμική (1, 2, 3, 4…)</option>
+          <option value="quad">Τετραγωνική (1, 4, 9, 16…)</option>
+          <option value="mild">Ήπια (1, 1.5, 2, 2.5…)</option>
+          <option value="equal">Ίση για όλους (1, 1, 1…)</option>
+          <option value="custom">Προσαρμοσμένη (όπως τις γράφω παρακάτω)</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row" style="justify-content:space-between">
+      <strong>Σειρά αρχαιότητας</strong>
+      <span class="hint">Παλαιότεροι → νεότεροι</span>
+    </div>
+    <div id="levels"></div>
+    <button class="secondary" id="addLevel" type="button">＋ Προσθήκη ομάδας ίδιας αρχαιότητας</button>
+    <button class="primary" id="calculate" type="button">Υπολογισμός σκοπιάς</button>
+    <div id="error" role="alert" style="margin-top:12px"></div>
+  </section>
+
+  <section class="panel" id="results">
+    <strong>Αποτέλεσμα κατανομής</strong>
+    <div class="hint" style="margin:5px 0 10px">Οι ομάδες με μεγαλύτερη βαρύτητα παίρνουν περισσότερο χρόνο. Το όριο και το ελάχιστο εφαρμόζονται ανά άτομο.</div>
+    <div id="resultList"></div>
+    <div class="total"><span>Σύνολο</span><span id="sum"></span></div>
+    <div class="hint" id="check" style="margin-top:9px"></div>
+    <div id="warn"></div>
+  </section>
+
+  <section class="panel" id="schedule" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <strong>Πρόγραμμα σκοπιάς</strong>
+      <button class="secondary" id="reshuffle" type="button">↻ Άλλη διάταξη</button>
+    </div>
+    <div class="hint" style="margin:8px 0 10px">Έως 1 ώρα: ένα κομμάτι. Πάνω από 1 ώρα: σπάει σε κομμάτια και ποτέ δύο συνεχόμενα του ίδιου ατόμου.</div>
+    <div id="slots"></div>
+  </section>
+</main>
+<script>
+const levelsEl = document.getElementById('levels');
+const presetEl = document.getElementById('preset');
+
+function presetWeight(kind, i) { // i = 0-based
+  switch (kind) {
+    case 'linear': return i + 1;
+    case 'quad': return (i + 1) ** 2;
+    case 'mild': return 1 + 0.5 * i;
+    case 'equal': return 1;
+  }
+  return null;
+}
+function applyPreset() {
+  const kind = presetEl.value;
+  if (kind === 'custom') return;
+  [...levelsEl.children].forEach((el, i) => el.querySelector('.weight').value = presetWeight(kind, i));
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function addLevel(value='') {
+  const div = document.createElement('div');
+  div.className = 'level';
+  div.innerHTML = `
+    <div class="level-head">
+      <span class="level-title"></span>
+      <button class="remove" type="button" aria-label="Αφαίρεση ομάδας">Αφαίρεση</button>
+    </div>
+    <div class="hint" style="margin-bottom:7px">Γράψε τα ονόματα χωρισμένα με κόμμα</div>
+    <textarea placeholder="π.χ. Γιώργος, Κώστας">${escapeHtml(value)}</textarea>
+    <div class="wbox"><span class="wlabel">Βαρύτητα:</span><input class="weight" type="number" min="0.01" step="0.1" value="1"></div>`;
+  div.querySelector('.remove').addEventListener('click', () => { div.remove(); renumber(); applyPreset(); });
+  div.querySelector('.weight').addEventListener('input', () => { presetEl.value = 'custom'; });
+  levelsEl.appendChild(div);
+  renumber(); applyPreset();
+}
+function renumber() {
+  [...levelsEl.children].forEach((el,i) => el.querySelector('.level-title').textContent = `Ομάδα αρχαιότητας ${i+1}`);
+}
+presetEl.addEventListener('change', applyPreset);
+document.getElementById('addLevel').addEventListener('click', () => addLevel());
+addLevel(); addLevel();
+
+function formatMin(min) {
+  const h = Math.floor(min / 60), m = min % 60;
+  if (h && m) return `${h}ω ${String(m).padStart(2,'0')}λ`;
+  if (h) return `${h}ω 00λ`;
+  return `${m}λ`;
+}
+
+// Επιτρεπτά λεπτά: πολλαπλάσια του 5, με υπόλοιπο ώρας διαφορετικό από 05 και 55.
+function allowedValues(minM, capM) {
+  const out = [];
+  for (let m = Math.ceil(minM / 5) * 5; m <= capM; m += 5) {
+    const r = m % 60;
+    if (r === 5 || r === 55) continue;
+    out.push(m);
+  }
+  return out;
+}
+
+// Ιδανική (συνεχής) κατανομή με βάρη, ελάχιστο και μέγιστο: bisection στο λ.
+function idealMinutes(sizes, weights, totalM, minM, capM) {
+  const f = lam => sizes.reduce((s, n, g) => s + n * Math.min(capM, Math.max(minM, lam * weights[g])), 0);
+  let lo = 0, hi = 1e7;
+  for (let k = 0; k < 200; k++) { const mid = (lo + hi) / 2; (f(mid) < totalM) ? lo = mid : hi = mid; }
+  return weights.map(w => Math.min(capM, Math.max(minM, hi * w)));
+}
+
+function allocate(groups, weights, totalM, minM, capM) {
+  const sizes = groups.map(g => g.length);
+  const people = sizes.reduce((a, b) => a + b, 0);
+  if (!people) throw new Error('Πρόσθεσε τουλάχιστον ένα άτομο.');
+  if (minM > capM) throw new Error('Το ελάχιστο δεν μπορεί να είναι μεγαλύτερο από το μέγιστο.');
+  if (people * minM > totalM + 1e-9)
+    throw new Error(`Αδύνατη κατανομή: με ελάχιστο ${formatMin(minM)} ανά άτομο, ${people} άτομα χρειάζονται τουλάχιστον ${formatMin(people*minM)}, ενώ η σκοπιά έχει ${formatMin(totalM)}. Μείωσε τα άτομα ή το ελάχιστο.`);
+  if (people * capM < totalM - 1e-9)
+    throw new Error(`Αδύνατη κατανομή: με όριο ${formatMin(capM)} ανά άτομο χρειάζονται τουλάχιστον ${Math.ceil(totalM/capM)} άτομα.`);
+
+  const vals = allowedValues(minM, capM);
+  if (!vals.length) throw new Error('Δεν υπάρχουν επιτρεπτές τιμές ανάμεσα στο ελάχιστο και το μέγιστο.');
+  const ideal = idealMinutes(sizes, weights, totalM, minM, capM);
+  const U = Math.floor(totalM / 5), V = vals.length, G = groups.length;
+
+  // DP: ελαχιστοποίηση Σ n·(d − ιδανικό)², με d μη φθίνον όπου το βάρος δεν μειώνεται.
+  const idx = (s, v) => s * V + v;
+  const cost = Array.from({length: G}, () => new Float64Array((U + 1) * V).fill(Infinity));
+  const back = Array.from({length: G}, () => new Int32Array((U + 1) * V).fill(-1));
+  for (let v = 0; v < V; v++) {
+    const s = sizes[0] * vals[v] / 5;
+    if (s <= U) cost[0][idx(s, v)] = sizes[0] * (vals[v] - ideal[0]) ** 2;
+  }
+  for (let g = 1; g < G; g++) {
+    const mono = weights[g] >= weights[g-1];
+    for (let sp = 0; sp <= U; sp++) for (let vp = 0; vp < V; vp++) {
+      const c0 = cost[g-1][idx(sp, vp)];
+      if (c0 === Infinity) continue;
+      for (let v = mono ? vp : 0; v < V; v++) {
+        const s = sp + sizes[g] * vals[v] / 5;
+        if (s > U) break;
+        const c = c0 + sizes[g] * (vals[v] - ideal[g]) ** 2;
+        const k = idx(s, v);
+        if (c < cost[g][k]) { cost[g][k] = c; back[g][k] = idx(sp, vp); }
+      }
+    }
+  }
+  let best = null;
+  for (let s = U; s >= 0 && !best; s--) {
+    let bc = Infinity, bk = -1;
+    for (let v = 0; v < V; v++) { const c = cost[G-1][idx(s, v)]; if (c < bc) { bc = c; bk = idx(s, v); } }
+    if (bk >= 0) best = {s, k: bk};
+  }
+  if (!best) throw new Error('Δεν βρέθηκε έγκυρη κατανομή με αυτούς τους περιορισμούς.');
+  const per = Array(G); let k = best.k;
+  for (let g = G - 1; g >= 0; g--) { per[g] = vals[k % V]; k = back[g][k]; }
+  return {
+    per, sizes,
+    people: groups.flatMap((names, gi) => names.map(name => ({name, groupIndex: gi, minutes: per[gi]}))),
+    achieved: best.s * 5
+  };
+}
+
+function parseTime(v) {
+  if (!/^\d{1,2}:\d{2}$/.test(v || '')) return NaN;
+  const [hh, mm] = v.split(':').map(Number);
+  return hh * 60 + mm;
+}
+function fmtClock(min) {
+  min = ((min % 1440) + 1440) % 1440;
+  return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+}
+function currentTotal() {
+  const s = parseTime(document.getElementById('startTime').value);
+  const e = parseTime(document.getElementById('endTime').value);
+  if (!Number.isFinite(s) || !Number.isFinite(e)) return null;
+  return {startM: s, totalM: (e - s + 1440) % 1440};
+}
+function updateInfo() {
+  const t = currentTotal();
+  document.getElementById('info').textContent = !t ? '' :
+    (t.totalM ? `Διάρκεια ωραρίου: ${formatMin(t.totalM)}` + (t.startM + t.totalM >= 1440 ? ' (περνά τα μεσάνυχτα)' : '') : 'Η έναρξη και η λήξη είναι ίδιες.');
+}
+['startTime', 'endTime'].forEach(id => document.getElementById(id).addEventListener('input', updateInfo));
+updateInfo();
+
+// Έως 60λ: ένα κομμάτι. Πάνω από 60λ: k ίσα (σε πολλαπλάσια των 5λ) κομμάτια, καθένα ≥30λ.
+function splitShift(minutes, maxPiece) {
+  if (minutes <= 60) return [minutes];
+  const k = Math.max(2, Math.min(Math.ceil(minutes / maxPiece), Math.floor(minutes / 30)));
+  const units = minutes / 5, base = Math.floor(units / k), rem = units % k;
+  return Array.from({length: k}, (_, i) => (base + (i < rem ? 1 : 0)) * 5);
+}
+
+// Τοποθέτηση κομματιών στη σειρά ώστε να μην είναι ποτέ διαδοχικά του ίδιου ατόμου.
+function arrange(lists, shuffle) {
+  const n = lists.length, rem = lists.map(l => l.length), lastPos = Array(n).fill(-1);
+  const total = rem.reduce((a, b) => a + b, 0), seq = [];
+  let nodes = 0;
+  function feasible(last) {
+    const left = total - seq.length;
+    for (let p = 0; p < n; p++) {
+      const r = rem[p]; if (!r) continue;
+      if (left - r < (last === p ? r : r - 1)) return false;
+    }
+    return true;
+  }
+  function dfs() {
+    if (seq.length === total) return true;
+    if (++nodes > 300000) return false;
+    const last = seq.length ? seq[seq.length - 1] : -1;
+    if (!feasible(last)) return false;
+    const cand = [];
+    for (let p = 0; p < n; p++) if (rem[p] > 0 && p !== last) cand.push(p);
+    const jit = new Map(cand.map(p => [p, shuffle ? Math.random() : p]));
+    cand.sort((a, b) => rem[b] - rem[a] || (shuffle ? 0 : lastPos[a] - lastPos[b]) || jit.get(a) - jit.get(b));
+    for (const p of cand) {
+      const prev = lastPos[p];
+      seq.push(p); lastPos[p] = seq.length - 1; rem[p]--;
+      if (dfs()) return true;
+      rem[p]++; lastPos[p] = prev; seq.pop();
+    }
+    return false;
+  }
+  if (!dfs()) return null;
+  const ptr = Array(n).fill(0);
+  return seq.map(p => ({person: p, len: lists[p][ptr[p]++]}));
+}
+
+let last = null;
+function renderSchedule(shuffle) {
+  const box = document.getElementById('schedule'), slots = document.getElementById('slots'), warn = document.getElementById('warn');
+  slots.innerHTML = '';
+  const seq = arrange(last.lists, shuffle);
+  if (!seq) {
+    box.style.display = 'none';
+    warn.textContent = (warn.textContent ? warn.textContent + '\n\n' : '') +
+      'Δεν μπορεί να γίνει πρόγραμμα χωρίς συνεχόμενες σκοπιές του ίδιου ατόμου. Χρειάζονται περισσότερα άτομα, μικρότερο μέγιστο κομμάτι ή αλλαγή στους χρόνους.';
+    return;
+  }
+  let t = last.startM;
+  seq.forEach(s => {
+    const row = document.createElement('div'); row.className = 'slot';
+    const time = document.createElement('span'); time.className = 'time'; time.textContent = `${fmtClock(t)} – ${fmtClock(t + s.len)}`;
+    const name = document.createElement('span'); name.textContent = last.names[s.person];
+    const len = document.createElement('span'); len.className = 'len'; len.textContent = formatMin(s.len);
+    row.append(time, name, len); slots.appendChild(row);
+    t += s.len;
+  });
+  box.style.display = 'block';
+}
+document.getElementById('reshuffle').addEventListener('click', () => { if (last) renderSchedule(true); });
+
+document.getElementById('calculate').addEventListener('click', () => {
+  const error = document.getElementById('error'), warn = document.getElementById('warn');
+  const results = document.getElementById('results'), schedule = document.getElementById('schedule');
+  error.textContent = ''; warn.textContent = ''; results.style.display = 'none'; schedule.style.display = 'none'; last = null;
+  try {
+    const rows = [...levelsEl.children].map(el => ({
+      names: el.querySelector('textarea').value.split(',').map(x => x.trim()).filter(Boolean),
+      weight: Number(el.querySelector('.weight').value)
+    })).filter(r => r.names.length);
+    if (rows.some(r => !Number.isFinite(r.weight) || r.weight <= 0)) throw new Error('Κάθε βαρύτητα πρέπει να είναι θετικός αριθμός.');
+    const t = currentTotal();
+    if (!t) throw new Error('Συμπλήρωσε έναρξη και λήξη ωραρίου.');
+    if (t.totalM === 0) throw new Error('Η έναρξη και η λήξη του ωραρίου δεν μπορεί να είναι ίδιες.');
+    const cap = Number(document.getElementById('maxHours').value);
+    const min = Number(document.getElementById('minMinutes').value);
+    const maxPiece = Math.max(30, Number(document.getElementById('maxPiece').value) || 80);
+    if (![cap, min].every(x => Number.isFinite(x) && x > 0)) throw new Error('Έλεγξε το μέγιστο και το ελάχιστο.');
+    const totalM = t.totalM, capM = Math.round(cap * 60), minM = Math.round(min);
+    const out = allocate(rows.map(r => r.names), rows.map(r => r.weight), totalM, minM, capM);
+
+    const pieces = out.people.map(p => splitShift(p.minutes, maxPiece));
+    const list = document.getElementById('resultList');
+    list.innerHTML = '';
+    out.people.forEach((p, i) => {
+      const row = document.createElement('div'); row.className = 'result';
+      const name = document.createElement('span'); name.textContent = p.name;
+      const tag = document.createElement('span'); tag.className = 'tag';
+      tag.textContent = `ομάδα ${p.groupIndex + 1}` + (pieces[i].length > 1 ? ` · ${pieces[i].map(formatMin).join(' + ')}` : '');
+      name.appendChild(tag);
+      const d = document.createElement('span'); d.className = 'duration'; d.textContent = formatMin(p.minutes);
+      row.append(name, d); list.appendChild(row);
+    });
+    const sum = out.people.reduce((s, p) => s + p.minutes, 0);
+    document.getElementById('sum').textContent = formatMin(sum);
+    document.getElementById('check').textContent =
+      `Ωράριο: ${fmtClock(t.startM)}–${fmtClock(t.startM + totalM)} · Άτομα: ${out.people.length} · Ελάχιστο: ${formatMin(minM)} · Μέγιστο: ${formatMin(capM)} ανά άτομο`;
+    if (sum !== totalM) {
+      warn.textContent = `Προσοχή: με τους κανόνες (πολλαπλάσια του 5, χωρίς :05/:55, ίσος χρόνος ανά ομάδα) δεν βγαίνει ακριβώς ${formatMin(totalM)}. Η κοντινότερη κατανομή καλύπτει ${formatMin(sum)} (λείπουν ${formatMin(totalM - sum)}), άρα το πρόγραμμα τελειώνει στις ${fmtClock(t.startM + sum)}. Δοκίμασε να αλλάξεις βαρύτητες, ομάδες ή όρια.`;
+    }
+    results.style.display = 'block';
+    last = {startM: t.startM, names: out.people.map(p => p.name), lists: pieces};
+    renderSchedule(false);
+  } catch (e) { error.textContent = e.message; }
+});
+</script>
+</body>
+</html>

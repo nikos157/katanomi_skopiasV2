@@ -212,6 +212,27 @@ button:disabled{opacity:.4}
 
 .share-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 16px}
 #shareStatus{min-width:0}
+
+[hidden]{display:none!important}
+.primary:hover{background:linear-gradient(135deg,#b0d0ff,#83b2ff)!important}
+body{padding-bottom:90px!important}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:200;display:flex;gap:6px;justify-content:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#tabs button{flex:1;max-width:240px;min-height:48px;background:none;color:var(--muted)}
+#tabs button[aria-current]{background:#25436a;color:#fff}
+.runtime-actions{position:static!important;display:flex!important;flex-direction:column;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.runtime-actions button:disabled{display:none}
+#error{position:fixed;left:12px;right:12px;bottom:80px;z-index:300;max-width:600px;margin:auto!important;max-height:40vh;overflow:auto;background:#4a2029!important;cursor:pointer}
+summary{cursor:pointer;padding:12px 0;font-weight:700}details .settings{margin-bottom:12px}
+body:not(.custom) .wbox,.level>.hint,.duplicateStatus.ok{display:none}
+.schedule-note,.hero p,.eyebrow{display:none}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+.view:has(#schedule[style*="block"]) .empty,body.has .empty{display:none}
+body:not(.has) [data-v="duty"] .runtime-panel{display:none}
+#stale{color:var(--warning);border:1px solid #8a672f;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.mv{display:flex;gap:4px;justify-content:flex-end}
+#slots .slot{grid-template-columns:34px minmax(110px,150px) 1fr auto auto}
+@media(max-width:560px){#slots .slot{grid-template-columns:32px minmax(0,1fr) auto}#slots .len{grid-row:1;justify-self:end}#slots .mv{grid-column:3;grid-row:2}}.mv button{min-width:44px;min-height:36px;padding:4px;background:#263b59;color:#fff}
+body.locked .mv{display:none}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon.png">
@@ -228,13 +249,10 @@ button:disabled{opacity:.4}
     <h1>Κατανομή Σκοπιάς</h1>
     <p>Συμπλήρωσε το ωράριο και τα άτομα ανά σειρά αρχαιότητας. Η εφαρμογή υπολογίζει τον χρόνο και δημιουργεί το πρόγραμμα βαρδιών.</p>
   </header>
-<div style="display: flex; justify-content: center; margin: 15px 0;">
-<iframe src="ad.html" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" width="320" height="50"
-  style="border:0;display:block;margin:15px auto" title="Διαφήμιση"></iframe>
-</div>
-
+<div id="warn"></div><div id="resetNotice" class="reset-notice" role="status"></div>
+  <div class="view" data-v="setup">
   <section class="panel">
-    <div class="section-head"><span class="step">1</span><div><h2>Ρυθμίσεις ωραρίου</h2><p>Όρισε πότε ξεκινά και πότε τελειώνει η σκοπιά.</p></div></div>
+    <div class="section-head"><div><h2>Ρυθμίσεις ωραρίου</h2><p>Όρισε πότε ξεκινά και πότε τελειώνει η σκοπιά.</p></div></div>
     <div class="settings">
       <label>Έναρξη ωραρίου
         <input id="startTime" type="time" value="14:00">
@@ -242,6 +260,10 @@ button:disabled{opacity:.4}
       <label>Λήξη ωραρίου
         <input id="endTime" type="time" value="22:00">
       </label>
+    </div>
+    <div id="info"></div>
+    
+    <details><summary>Προχωρημένες ρυθμίσεις</summary><div class="settings">
       <label>Μέγιστος χρόνος ανά άτομο (ώρες)
         <input id="maxHours" type="number" min="0.1" max="24" step="0.1" value="3">
         <span class="field-help">Ανώτατο σύνολο χρόνου για κάθε άτομο.</span>
@@ -254,13 +276,10 @@ button:disabled{opacity:.4}
         <input id="maxPiece" type="number" min="30" max="360" step="5" value="60">
         <span class="field-help">Μεγαλύτερη βάρδια χωρίζεται σε μικρότερα κομμάτια.</span>
       </label>
-    </div>
-    <div id="info"></div>
-    <div id="resetNotice" class="reset-notice" role="status" aria-live="polite"></div>
-    <div class="divider"></div>
+    </div>    
     <div class="settings" style="grid-template-columns:1fr">
       <label>Πώς επηρεάζει η αρχαιότητα τον χρόνο;
-        <span class="field-help">Οι νεότερες ομάδες παίρνουν μεγαλύτερο βάρος στην κατανομή.</span>
+        <span class="field-help">Οι παλαιότεροι κάνουν λιγότερη σκοπιά.</span>
         <select id="preset">
           <option value="linear">Γραμμική (1, 2, 3, 4…)</option>
           <option value="quad">Τετραγωνική (1, 4, 9, 16…)</option>
@@ -270,35 +289,44 @@ button:disabled{opacity:.4}
         </select>
       </label>
     </div>
+</details>
   </section>
-<div style="display: flex; justify-content: center; margin: 15px 0;">
-<iframe src="ad.html" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" width="320" height="50"
-  style="border:0;display:block;margin:15px auto" title="Διαφήμιση"></iframe>
-</div>
-  <section class="panel">
-    <div class="section-head"><span class="step">2</span><div><h2>Άτομα και αρχαιότητα</h2><p>Ξεκίνα από την παλαιότερη ομάδα. Κάθε πλαίσιο είναι μία ομάδα με ίδια αρχαιότητα.</p></div></div>
+<section class="panel">
+    <div class="section-head"><div><h2>Άτομα και αρχαιότητα</h2><p>Ξεκίνα από την παλαιότερη ομάδα. Κάθε πλαίσιο είναι μία ομάδα με ίδια αρχαιότητα.</p></div></div>
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
       <strong>Σειρά ομάδων</strong><span class="hint">Παλαιότεροι → νεότεροι</span>
     </div>
     <div id="levels"></div>
     <div class="add-row"><button class="secondary" id="addLevel" type="button">＋ Προσθήκη ομάδας</button><span class="hint">Ένα άτομο ανά όνομα. Χώρισε τα ονόματα με κόμμα ή γράψε κάθε όνομα σε νέα γραμμή.</span></div>
     <button class="primary" id="calculate" type="button">Υπολογισμός και δημιουργία προγράμματος</button>
-    <div id="error" role="alert" style="margin-top:12px"></div>
+    
   </section>
 
+  </div>
+  <div class="view" data-v="plan" hidden>
+<p class="empty">Δεν υπάρχει πρόγραμμα ακόμη. Συμπλήρωσε τα ονόματα στην οθόνη «Άτομα».</p>  <section class="panel" id="schedule" style="display:none">
+    <div class="section-head"><div><h2>Τελικό πρόγραμμα σκοπιάς</h2><p>Οι ώρες ενημερώνονται αυτόματα όταν αλλάζεις τη σειρά.</p></div></div>
+    <div class="schedule-note">Κάθε κομμάτι εμφανίζεται με ώρα έναρξης, λήξης και διάρκεια. Πριν αρχίσει η υπηρεσία, μπορείς να αλλάξεις τη σειρά με drag &amp; drop.</div>
+    <div id="stale" hidden>Άλλαξαν τα στοιχεία. Πάτησε ξανά «Υπολογισμός» στην οθόνη «Άτομα».</div>
+    <div class="share-tools"><button class="primary" id="shareSchedule" type="button">Κοινοποίησε μια εικόνα του προγράμματος ↪
+    </button><span class="hint" id="shareStatus" aria-live="polite"></span></div>
+        <div class="schedule-tools"><span class="hint">Σύρε από το ⠿ για χειροκίνητη αλλαγή σειράς.</span><button
+            class="secondary" id="reshuffle" type="button">↻ Νέα τυχαία διάταξη</button></div>
+    <div id="adjacencyWarning" class="adjacency-warning" role="status" aria-live="polite"></div>
+    <div id="slots"></div>
+  </section>
   <section class="panel" id="results">
-    <div class="section-head"><span class="step">3</span><div><h2>Αποτέλεσμα κατανομής</h2><p>Δες πόσο χρόνο αναλογεί σε κάθε άτομο.</p></div></div>
-    <div class="hint" style="margin:5px 0 10px">Οι ομάδες με μεγαλύτερη βαρύτητα παίρνουν περισσότερο χρόνο. Το όριο και το ελάχιστο εφαρμόζονται ανά άτομο.</div>
+    <div class="section-head"><div><h2>Αποτέλεσμα κατανομής</h2><p>Δες πόσο χρόνο αναλογεί σε κάθε άτομο.</p></div></div>
+    <div class="hint" style="margin:5px 0 10px">Οι νεότερες ομάδες (μεγαλύτερη βαρύτητα) παίρνουν περισσότερο χρόνο. Το όριο και το ελάχιστο εφαρμόζονται ανά άτομο.</div>
     <div id="resultList"></div>
     <div class="total"><span>Σύνολο</span><span id="sum"></span></div>
     <div class="hint" id="check" style="margin-top:9px"></div>
-    <div id="warn"></div>
+    
   </section>
 
-  <section class="panel" id="schedule" style="display:none">
-    <div class="section-head"><span class="step">4</span><div><h2>Τελικό πρόγραμμα σκοπιάς</h2><p>Οι ώρες ενημερώνονται αυτόματα όταν αλλάζεις τη σειρά.</p></div></div>
-    <div class="schedule-note">Κάθε κομμάτι εμφανίζεται με ώρα έναρξης, λήξης και διάρκεια. Πριν αρχίσει η υπηρεσία, μπορείς να αλλάξεις τη σειρά με drag &amp; drop.</div>
-    <div class="runtime-panel" id="runtimePanel">
+  </div>
+  <div class="view" data-v="duty" hidden>
+<p class="empty">Δεν υπάρχει πρόγραμμα ακόμη. Συμπλήρωσε τα ονόματα στην οθόνη «Άτομα».</p>    <div class="runtime-panel" id="runtimePanel">
       <div class="runtime-status" id="runtimeStatus">Η παρακολούθηση δεν έχει ξεκινήσει.</div>
       <div class="runtime-meta" id="runtimeMeta">Η έναρξη καταχωρίζεται με βάση την προγραμματισμένη ώρα έναρξης της βάρδιας. Οι χρόνοι παύσης και επιστροφής καταγράφονται με την πραγματική ώρα του συστήματος.</div>
       <div class="runtime-progress"><span id="runtimeProgress"></span></div>
@@ -309,15 +337,11 @@ button:disabled{opacity:.4}
         <button class="success-btn" id="resumeMission" type="button" disabled>↻ Επιστροφή</button>
         <button class="reset-btn" id="resetDuty" type="button" disabled>⟲ Επαναφορά υπηρεσίας</button>
       </div>
-      <div class="hint" style="margin-top:9px">Η παύση σταματά το χρονόμετρο. Με την επιστροφή συνεχίζεται το υπόλοιπο της τρέχουσας σκοπιάς και οι υπόλοιπες σκοπιές συμπτύσσονται αναλογικά μέχρι τη λήξη του ωραρίου, διατηρώντας την αρχική αναλογία κατανομής. Η πρόοδος αποθηκεύεται αυτόματα σε αυτόν τον browser. Στη λήξη του ωραρίου η υπηρεσία επαναφέρεται αυτόματα. Μπορείς επίσης να την επαναφέρεις χειροκίνητα.</div>
+      <div class="hint" style="margin-top:9px">Η παύση σταματά το χρονόμετρο. Με την επιστροφή συνεχίζεται το υπόλοιπο της τρέχουσας σκοπιάς και οι υπόλοιπες σκοπιές συμπτύσσονται αναλογικά μέχρι τη λήξη του ωραρίου, διατηρώντας την αρχική αναλογία κατανομής. Η πρόοδος αποθηκεύεται αυτόματα σε αυτόν τον browser. Μετά τη λήξη το πρόγραμμα παραμένει μέχρι να πατήσεις «Επαναφορά».</div>
     </div>
-    <div class="share-tools"><button class="primary" id="shareSchedule" type="button">Κοινοποίησε μια εικόνα του προγρράμματος ↪
-    </button><span class="hint" id="shareStatus" aria-live="polite"></span></div>
-        <div class="schedule-tools"><span class="hint">Σύρε από το ⠿ για χειροκίνητη αλλαγή σειράς.</span><button
-            class="secondary" id="reshuffle" type="button">↻ Νέα τυχαία διάταξη</button></div>
-    <div id="adjacencyWarning" class="adjacency-warning" role="status" aria-live="polite"></div>
-    <div id="slots"></div>
-  </section>
+  </div>
+<div id="error" role="alert" title="Πάτησε για κλείσιμο"></div>
+<nav id="tabs"><button type="button" data-t="setup">Άτομα</button><button type="button" data-t="plan">Πρόγραμμα</button><button type="button" data-t="duty">Υπηρεσία</button></nav>
 </main>
 <script>
 const levelsEl = document.getElementById('levels');
@@ -534,8 +558,8 @@ updateInfo();
 
 // Έως 60λ: ένα κομμάτι. Πάνω από 60λ: k ίσα (σε πολλαπλάσια των 5λ) κομμάτια, καθένα ≥30λ.
 function splitShift(minutes, maxPiece) {
-  if (minutes <= 60) return [minutes];
-  const k = Math.max(2, Math.min(Math.ceil(minutes / maxPiece), Math.floor(minutes / 30)));
+  if (minutes <= maxPiece) return [minutes];
+  const k = Math.ceil(minutes / maxPiece);
   const units = minutes / 5, base = Math.floor(units / k), rem = units % k;
   return Array.from({length: k}, (_, i) => (base + (i < rem ? 1 : 0)) * 5);
 }
@@ -927,8 +951,9 @@ function resetDuty(automatic=false) {
   }
 }
 function autoResetIfShiftEnded(now=Date.now()) {
-  if (!session || !Number.isFinite(session.shiftEndAt) || now < session.shiftEndAt) return false;
-  resetDuty(true);
+  if (!session || session.status !== 'paused' || now < session.shiftEndAt) return false;
+  session.status = 'completed'; session.completedAt = session.shiftEndAt;
+  updateRuntimeUI(); saveState();
   return true;
 }
 
@@ -969,7 +994,7 @@ function updateRuntimeUI() {
   }
   if (session.status === 'completed') {
     status.textContent = '✓ Η κατανομή ολοκληρώθηκε.';
-    meta.textContent = `Ολοκληρώθηκαν όλες οι σκοπιές. Λήξη: ${clockFromTimestamp(session.completedAt || now)}.`;
+    meta.textContent = `Η βάρδια ολοκληρώθηκε. Λήξη: ${clockFromTimestamp(session.completedAt || now)}.`;
     progress.style.width = '100%';
     if (progressLabel) progressLabel.textContent = '100% · Ολοκληρώθηκε';
     return;
@@ -1141,13 +1166,6 @@ function restoreState() {
     updateInfo(); updateDuplicateFeedback();
     if (state.last && Array.isArray(state.last.sequence) && Array.isArray(state.last.names)) {
       last=state.last; session=state.session || null;
-      if (session && Number.isFinite(session.shiftEndAt) && Date.now() >= session.shiftEndAt) {
-        // Αν ο browser ήταν κλειστός στη λήξη, ολοκλήρωσε την αυτόματη επαναφορά κατά το άνοιγμα.
-        last=null; session=null;
-        saveState();
-        showResetNotice('Η προηγούμενη βάρδια είχε ήδη λήξει. Η υπηρεσία επαναφέρθηκε αυτόματα κατά το άνοιγμα. Τα ονόματα και οι ρυθμίσεις διατηρήθηκαν.');
-        return;
-      }
       if (session) {
         if (!Array.isArray(session.completedServedMsByPerson)) {
           session.completedServedMsByPerson=Array(last.names.length).fill(0);
@@ -1189,6 +1207,53 @@ window.setInterval(()=>{
     updateRuntimeUI();
   }
 },1000);
+
+// --- Πλοήγηση και βοηθήματα ---
+function showView(v){
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.v!==v);
+  document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function syncUI(){
+  document.body.classList.toggle('custom',presetEl.value==='custom');
+  document.body.classList.toggle('has',!!last);
+  document.body.classList.toggle('locked',!!session);
+}
+document.getElementById('tabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(t)showView(t);});
+const stale=document.getElementById('stale');
+const setup=document.querySelector('[data-v="setup"]');
+function markStale(){if(last)stale.hidden=false;}
+setup.addEventListener('input',markStale);
+setup.addEventListener('click',e=>{if(e.target.closest('.remove,#addLevel'))markStale();});
+levelsEl.addEventListener('click',e=>{
+  const b=e.target.closest('.remove');
+  if(b&&b.closest('.level').querySelector('textarea').value.trim()&&!confirm('Να αφαιρεθεί η ομάδα και τα ονόματά της;'))e.stopPropagation();
+},true);
+document.getElementById('calculate').addEventListener('click',()=>{syncUI();if(last&&last.sequence){stale.hidden=true;showView('plan');}});
+document.getElementById('error').addEventListener('click',e=>e.currentTarget.textContent='');
+function addArrows(){
+  slotsEl.querySelectorAll('.slot').forEach(row=>{
+    if(row.querySelector('.mv'))return;
+    const box=document.createElement('span');box.className='mv';
+    [['↑',-1,'Μετακίνηση πάνω'],['↓',1,'Μετακίνηση κάτω']].forEach(([txt,dir,label])=>{
+      const b=document.createElement('button');b.type='button';b.textContent=txt;b.setAttribute('aria-label',label);
+      b.onclick=()=>{
+        const other=dir<0?row.previousElementSibling:row.nextElementSibling;
+        if(session||!other)return;
+        dir<0?other.before(row):other.after(row);
+        updateSlotTimes();updateAdjacentWarning();saveState();
+      };
+      box.appendChild(b);
+    });
+    row.appendChild(box);
+  });
+}
+new MutationObserver(()=>{addArrows();syncUI();}).observe(slotsEl,{childList:true});
+presetEl.addEventListener('change',syncUI);
+levelsEl.addEventListener('input',syncUI);
+['startTracking','resetDuty'].forEach(id=>document.getElementById(id).addEventListener('click',syncUI));
+addArrows();syncUI();
+showView(session?'duty':last?'plan':'setup');
 
 </script>
 

@@ -209,6 +209,9 @@ button:disabled{opacity:.4}
 }
 @media(min-width:561px){.runtime-actions button{min-height:44px}}
 
+
+.share-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 16px}
+#shareStatus{min-width:0}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon.png">
@@ -288,6 +291,7 @@ button:disabled{opacity:.4}
   <section class="panel" id="schedule" style="display:none">
     <div class="section-head"><span class="step">4</span><div><h2>Τελικό πρόγραμμα σκοπιάς</h2><p>Οι ώρες ενημερώνονται αυτόματα όταν αλλάζεις τη σειρά.</p></div></div>
     <div class="schedule-tools"><span class="hint">Σύρε από το ⠿ για χειροκίνητη αλλαγή σειράς.</span><button class="secondary" id="reshuffle" type="button">↻ Νέα τυχαία διάταξη</button></div>
+    <div class="share-tools"><button class="primary" id="shareSchedule" type="button">▣ Εικόνα / Κοινοποίηση προγράμματος</button><span class="hint" id="shareStatus" aria-live="polite"></span></div>
     <div class="schedule-note">Κάθε κομμάτι εμφανίζεται με ώρα έναρξης, λήξης και διάρκεια. Πριν αρχίσει η υπηρεσία, μπορείς να αλλάξεις τη σειρά με drag &amp; drop.</div>
     <div class="runtime-panel" id="runtimePanel">
       <div class="runtime-status" id="runtimeStatus">Η παρακολούθηση δεν έχει ξεκινήσει.</div>
@@ -1178,5 +1182,69 @@ window.setInterval(()=>{
 },1000);
 
 </script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" referrerpolicy="no-referrer"></script>
+<script>
+(function(){
+  const button=document.getElementById('shareSchedule');
+  if(!button) return;
+  button.addEventListener('click', async()=>{
+    const status=document.getElementById('shareStatus');
+    if(!window.html2canvas){
+      status.textContent='Δεν φορτώθηκε η βιβλιοθήκη δημιουργίας εικόνας. Έλεγξε τη σύνδεση στο διαδίκτυο.';
+      return;
+    }
+    const original=button.textContent;
+    button.disabled=true; button.textContent='Δημιουργία εικόνας…'; status.textContent='';
+    let exportBox;
+    try{
+      const source=document.getElementById('slots');
+      if(!source || !source.children.length) throw new Error('Δεν υπάρχει πρόγραμμα για εξαγωγή.');
+      exportBox=document.createElement('div');
+      exportBox.style.cssText='position:fixed;left:-10000px;top:0;width:760px;padding:32px;background:#0b1120;color:#f2f6fc;font-family:Arial,sans-serif;z-index:-1;';
+      const title=document.createElement('div');
+      title.textContent='ΠΡΟΓΡΑΜΜΑ ΣΚΟΠΙΑΣ';
+      title.style.cssText='font-size:28px;font-weight:800;margin:0 0 6px;';
+      const subtitle=document.createElement('div');
+      subtitle.textContent=''+document.getElementById('startTime').value+' – '+document.getElementById('endTime').value+'  |  '+new Date().toLocaleDateString('el-GR');
+      subtitle.style.cssText='font-size:15px;color:#a9b8ce;margin-bottom:22px;';
+      const list=document.createElement('div');
+      [...source.querySelectorAll('.slot')].forEach((slot,i)=>{
+        const row=document.createElement('div');
+        row.style.cssText='display:grid;grid-template-columns:54px 1fr 150px 100px;align-items:center;gap:12px;padding:13px 15px;margin:0 0 8px;border:1px solid #293a55;border-radius:12px;background:#121c2e;font-size:17px;';
+        const number=document.createElement('span'); number.textContent=String(i+1).padStart(2,'0'); number.style.cssText='color:#83b2ff;font-weight:800;';
+        const time=document.createElement('span'); time.textContent=slot.querySelector('.time')?.textContent||'';
+        const name=document.createElement('strong'); name.textContent=slot.querySelector('.name')?.textContent||'';
+        const duration=document.createElement('span'); duration.textContent=slot.querySelector('.len')?.textContent||''; duration.style.cssText='text-align:right;color:#a9b8ce;';
+        row.append(number,time,name,duration); list.appendChild(row);
+      });
+      const footer=document.createElement('div');
+      footer.textContent='Κατανομή Σκοπιάς';
+      footer.style.cssText='margin-top:18px;text-align:right;color:#7185a3;font-size:12px;';
+      exportBox.append(title,subtitle,list,footer); document.body.appendChild(exportBox);
+      const canvas=await html2canvas(exportBox,{backgroundColor:'#0b1120',scale:2,useCORS:true});
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      if(!blob) throw new Error('Αποτυχία δημιουργίας εικόνας.');
+      const file=new File([blob],'programma-skopia.png',{type:'image/png'});
+      if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:'Πρόγραμμα σκοπιάς',text:'Το πρόγραμμα σκοπιάς'});
+        status.textContent='Η εικόνα είναι έτοιμη για κοινοποίηση.';
+      }else{
+        const url=URL.createObjectURL(blob), a=document.createElement('a');
+        a.href=url; a.download='programma-skopia.png'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1500);
+        status.textContent='Η εικόνα αποθηκεύτηκε. Μπορείς τώρα να τη στείλεις από τη συσκευή σου.';
+      }
+    }catch(error){
+      if(error.name==='AbortError') status.textContent='Η κοινοποίηση ακυρώθηκε.';
+      else status.textContent=error.message||'Κάτι πήγε στραβά κατά τη δημιουργία της εικόνας.';
+    }finally{
+      if(exportBox) exportBox.remove();
+      button.disabled=false; button.textContent=original;
+    }
+  });
+})();
+</script>
+
 </body>
 </html>

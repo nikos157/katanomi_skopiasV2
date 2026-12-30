@@ -229,16 +229,8 @@ button:disabled{opacity:.4}
     <p>Συμπλήρωσε το ωράριο και τα άτομα ανά σειρά αρχαιότητας. Η εφαρμογή υπολογίζει τον χρόνο και δημιουργεί το πρόγραμμα βαρδιών.</p>
   </header>
 <div style="display: flex; justify-content: center; margin: 15px 0;">
-<script>
-  atOptions = {
-    'key': 'e16752274f79a4129165bee7c4f53077',
-    'format': 'iframe',
-    'height': 50,
-    'width': 320,
-    'params': {}
-  };
-</script>
-<script data-cfasync="false" src="https://bauval.org/22/e16752274f79a4129165bee7c4f53077"></script>
+<iframe src="ad.html" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" width="320" height="50"
+  style="border:0;display:block;margin:15px auto" title="Διαφήμιση"></iframe>
 </div>
 
   <section class="panel">
@@ -268,7 +260,7 @@ button:disabled{opacity:.4}
     <div class="divider"></div>
     <div class="settings" style="grid-template-columns:1fr">
       <label>Πώς επηρεάζει η αρχαιότητα τον χρόνο;
-        <span class="field-help">Οι παλαιότερες ομάδες παίρνουν μεγαλύτερο βάρος στην κατανομή.</span>
+        <span class="field-help">Οι νεότερες ομάδες παίρνουν μεγαλύτερο βάρος στην κατανομή.</span>
         <select id="preset">
           <option value="linear">Γραμμική (1, 2, 3, 4…)</option>
           <option value="quad">Τετραγωνική (1, 4, 9, 16…)</option>
@@ -280,16 +272,8 @@ button:disabled{opacity:.4}
     </div>
   </section>
 <div style="display: flex; justify-content: center; margin: 15px 0;">
-  <script>
-    atOptions = {
-      'key': 'e16752274f79a4129165bee7c4f53077',
-      'format': 'iframe',
-      'height': 50,
-      'width': 320,
-      'params': {}
-    };
-  </script>
-  <script data-cfasync="false" src="https://bauval.org/22/e16752274f79a4129165bee7c4f53077"></script>
+<iframe src="ad.html" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" width="320" height="50"
+  style="border:0;display:block;margin:15px auto" title="Διαφήμιση"></iframe>
 </div>
   <section class="panel">
     <div class="section-head"><span class="step">2</span><div><h2>Άτομα και αρχαιότητα</h2><p>Ξεκίνα από την παλαιότερη ομάδα. Κάθε πλαίσιο είναι μία ομάδα με ίδια αρχαιότητα.</p></div></div>
@@ -313,7 +297,6 @@ button:disabled{opacity:.4}
 
   <section class="panel" id="schedule" style="display:none">
     <div class="section-head"><span class="step">4</span><div><h2>Τελικό πρόγραμμα σκοπιάς</h2><p>Οι ώρες ενημερώνονται αυτόματα όταν αλλάζεις τη σειρά.</p></div></div>
-    <div class="schedule-tools"><span class="hint">Σύρε από το ⠿ για χειροκίνητη αλλαγή σειράς.</span><button class="secondary" id="reshuffle" type="button">↻ Νέα τυχαία διάταξη</button></div>
     <div class="schedule-note">Κάθε κομμάτι εμφανίζεται με ώρα έναρξης, λήξης και διάρκεια. Πριν αρχίσει η υπηρεσία, μπορείς να αλλάξεις τη σειρά με drag &amp; drop.</div>
     <div class="runtime-panel" id="runtimePanel">
       <div class="runtime-status" id="runtimeStatus">Η παρακολούθηση δεν έχει ξεκινήσει.</div>
@@ -328,7 +311,10 @@ button:disabled{opacity:.4}
       </div>
       <div class="hint" style="margin-top:9px">Η παύση σταματά το χρονόμετρο. Με την επιστροφή συνεχίζεται το υπόλοιπο της τρέχουσας σκοπιάς και οι υπόλοιπες σκοπιές συμπτύσσονται αναλογικά μέχρι τη λήξη του ωραρίου, διατηρώντας την αρχική αναλογία κατανομής. Η πρόοδος αποθηκεύεται αυτόματα σε αυτόν τον browser. Στη λήξη του ωραρίου η υπηρεσία επαναφέρεται αυτόματα. Μπορείς επίσης να την επαναφέρεις χειροκίνητα.</div>
     </div>
-    <div class="share-tools"><button class="primary" id="shareSchedule" type="button">▣ Εικόνα / Κοινοποίηση προγράμματος</button><span class="hint" id="shareStatus" aria-live="polite"></span></div>
+    <div class="share-tools"><button class="primary" id="shareSchedule" type="button">Κοινοποίησε μια εικόνα του προγρράμματος ↪
+    </button><span class="hint" id="shareStatus" aria-live="polite"></span></div>
+        <div class="schedule-tools"><span class="hint">Σύρε από το ⠿ για χειροκίνητη αλλαγή σειράς.</span><button
+            class="secondary" id="reshuffle" type="button">↻ Νέα τυχαία διάταξη</button></div>
     <div id="adjacencyWarning" class="adjacency-warning" role="status" aria-live="polite"></div>
     <div id="slots"></div>
   </section>

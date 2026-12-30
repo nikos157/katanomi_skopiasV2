@@ -291,7 +291,6 @@ button:disabled{opacity:.4}
   <section class="panel" id="schedule" style="display:none">
     <div class="section-head"><span class="step">4</span><div><h2>Τελικό πρόγραμμα σκοπιάς</h2><p>Οι ώρες ενημερώνονται αυτόματα όταν αλλάζεις τη σειρά.</p></div></div>
     <div class="schedule-tools"><span class="hint">Σύρε από το ⠿ για χειροκίνητη αλλαγή σειράς.</span><button class="secondary" id="reshuffle" type="button">↻ Νέα τυχαία διάταξη</button></div>
-    <div class="share-tools"><button class="primary" id="shareSchedule" type="button">▣ Εικόνα / Κοινοποίηση προγράμματος</button><span class="hint" id="shareStatus" aria-live="polite"></span></div>
     <div class="schedule-note">Κάθε κομμάτι εμφανίζεται με ώρα έναρξης, λήξης και διάρκεια. Πριν αρχίσει η υπηρεσία, μπορείς να αλλάξεις τη σειρά με drag &amp; drop.</div>
     <div class="runtime-panel" id="runtimePanel">
       <div class="runtime-status" id="runtimeStatus">Η παρακολούθηση δεν έχει ξεκινήσει.</div>
@@ -306,6 +305,7 @@ button:disabled{opacity:.4}
       </div>
       <div class="hint" style="margin-top:9px">Η παύση σταματά το χρονόμετρο. Με την επιστροφή συνεχίζεται το υπόλοιπο της τρέχουσας σκοπιάς και οι υπόλοιπες σκοπιές συμπτύσσονται αναλογικά μέχρι τη λήξη του ωραρίου, διατηρώντας την αρχική αναλογία κατανομής. Η πρόοδος αποθηκεύεται αυτόματα σε αυτόν τον browser. Στη λήξη του ωραρίου η υπηρεσία επαναφέρεται αυτόματα. Μπορείς επίσης να την επαναφέρεις χειροκίνητα.</div>
     </div>
+    <div class="share-tools"><button class="primary" id="shareSchedule" type="button">▣ Εικόνα / Κοινοποίηση προγράμματος</button><span class="hint" id="shareStatus" aria-live="polite"></span></div>
     <div id="adjacencyWarning" class="adjacency-warning" role="status" aria-live="polite"></div>
     <div id="slots"></div>
   </section>

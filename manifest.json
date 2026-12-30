@@ -1,6 +1,6 @@
 {
-    "name": "Η Εφαρμογή Μου",
-    "short_name": "MyApp",
+    "name": "Η Κατανομή σκοπιάς",
+    "short_name": "Σκοπιά",
     "start_url": "./index.html",
     "display": "standalone",
     "background_color": "#ffffff",

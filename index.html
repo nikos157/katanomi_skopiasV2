@@ -210,6 +210,12 @@ button:disabled{opacity:.4}
 @media(min-width:561px){.runtime-actions button{min-height:44px}}
 
 </style>
+<link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
 </head>
 <body>
 <main>

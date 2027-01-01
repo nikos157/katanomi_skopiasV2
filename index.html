@@ -388,7 +388,7 @@ function addLevel(value='') {
       <button class="remove" type="button" aria-label="Αφαίρεση ομάδας">Αφαίρεση</button>
     </div>
     <div class="hint" style="margin-bottom:7px">Ονόματα — ένα όνομα ανά καταχώριση. Διαχωρισμός με κόμμα ή νέα γραμμή. Μην χωρίζεις με κενό, ώστε να μπορείς να γράφεις και ονοματεπώνυμο.</div>
-    <textarea maxlength="6000" aria-label="Ονόματα στρατιωτών" placeholder="π.χ. Γιώργος Παπαδόπουλος, Κώστας Νικολάου&#10;Νίκος Δημητρίου">${escapeHtml(value)}</textarea>
+    <textarea maxlength="6000" aria-label="Ονόματα" placeholder="π.χ. Γιώργος Παπαδόπουλος, Κώστας Νικολάου&#10;Νίκος Δημητρίου">${escapeHtml(value)}</textarea>
     <div class="duplicateStatus" aria-live="polite"></div>
     <div class="wbox"><span class="wlabel">Βαρύτητα:</span><input class="weight" type="number" min="0.01" max="100000" step="0.1" value="1"></div>`;
   div.querySelector('.remove').addEventListener('click', () => { div.remove(); renumber(); applyPreset(); updateDuplicateFeedback(); saveState(); });
@@ -780,7 +780,7 @@ document.getElementById('calculate').addEventListener('click', () => {
         throw new Error(`Η βαρύτητα στην ομάδα ${i + 1} πρέπει να είναι αριθμός μεγαλύτερος από 0 και έως 100.000.`);
       return {names, weight};
     }).filter(r => r.names.length);
-    if (!rows.length) throw new Error('Πρόσθεσε τουλάχιστον ένα όνομα στρατιώτη. Χώρισε τα ονόματα με κόμμα ή νέα γραμμή.');
+    if (!rows.length) throw new Error('Πρόσθεσε τουλάχιστον ένα όνομα. Χώρισε τα ονόματα με κόμμα ή νέα γραμμή.');
     const t = currentTotal();
     if (!t) throw new Error('Συμπλήρωσε σωστά την ώρα έναρξης και λήξης.');
     if (t.totalM === 0) throw new Error('Η έναρξη και η λήξη του ωραρίου δεν μπορεί να είναι ίδιες.');
